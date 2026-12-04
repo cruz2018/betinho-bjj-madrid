@@ -18,7 +18,40 @@
 
 import type { GalleryEventConfig } from '../lib/galleryModel'
 
+// Events are shown newest first (by `dateTime`) whatever their order here;
+// keep this list newest first too so it reads the same as the page.
 export const galleryEvents: GalleryEventConfig[] = [
+  {
+    id: 'graduacion-2026-11-29',
+    category: 'graduaciones',
+    title: 'Graduación de Jiu-Jitsu Brasileño',
+    dateTime: '2026-11-29',
+    dateLabel: '29 de noviembre de 2026',
+    description: [
+      'El 29 de noviembre de 2026 celebramos un seminario y una nueva jornada de graduaciones de Betinho BJJ Madrid en Bonavista Gym (Masquefa, Barcelona), reconociendo el esfuerzo, la disciplina, la constancia y la evolución de nuestros alumnos.',
+      'Cada graduación representa un paso más en su camino de aprendizaje y crecimiento sobre el tatami.',
+      '¡Enhorabuena a todos nuestros alumnos por sus logros!',
+    ],
+    collections: [
+      {
+        id: 'graduacion-2026-11-29-bjj',
+        // The date tells this collection apart from the November 2026 BJJ
+        // collection in the lightbox title.
+        title: 'Jiu-Jitsu Brasileño · 29 de noviembre de 2026',
+        // Photos supplied by the academy. Publication confirmed on 2026-12-04:
+        // every person pictured is an adult. The event's promotional poster
+        // was received too but is deliberately not published.
+        photoIds: [
+          'graduacion-2026-11-29-bjj-grupo',
+          'graduacion-2026-11-29-bjj-01',
+          'graduacion-2026-11-29-bjj-02',
+          'graduacion-2026-11-29-bjj-03',
+          'graduacion-2026-11-29-bjj-04',
+        ],
+        featuredPhotoId: 'graduacion-2026-11-29-bjj-grupo',
+      },
+    ],
+  },
   {
     id: 'graduacion-bjj-luta-livre-2026-11',
     category: 'graduaciones',

@@ -8,6 +8,36 @@ export interface GalleryPhotoSize {
 }
 
 export const galleryManifest: Record<string, GalleryPhotoSize> = {
+  "graduacion-2026-11-29-bjj-01": {
+    "width": 1600,
+    "height": 1200,
+    "thumbWidth": 600,
+    "thumbHeight": 450
+  },
+  "graduacion-2026-11-29-bjj-02": {
+    "width": 1600,
+    "height": 1200,
+    "thumbWidth": 600,
+    "thumbHeight": 450
+  },
+  "graduacion-2026-11-29-bjj-03": {
+    "width": 1200,
+    "height": 1600,
+    "thumbWidth": 600,
+    "thumbHeight": 800
+  },
+  "graduacion-2026-11-29-bjj-04": {
+    "width": 1200,
+    "height": 1600,
+    "thumbWidth": 600,
+    "thumbHeight": 800
+  },
+  "graduacion-2026-11-29-bjj-grupo": {
+    "width": 1600,
+    "height": 969,
+    "thumbWidth": 600,
+    "thumbHeight": 363
+  },
   "graduacion-bjj-01": {
     "width": 1600,
     "height": 1330,

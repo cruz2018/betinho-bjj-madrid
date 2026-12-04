@@ -103,7 +103,16 @@ export function resolveEvents(
     if (collections.length > 0) events.push({ ...config, collections })
   }
 
-  return events
+  return sortNewestFirst(events)
+}
+
+/**
+ * Newest event first. ISO dates compare correctly as strings; a month-only
+ * date ("2026-11") sorts after full dates of the same month ("2026-11-29").
+ * Events with the same date keep their config order (the sort is stable).
+ */
+export function sortNewestFirst<T extends Pick<GalleryEventConfig, 'dateTime'>>(events: readonly T[]): T[] {
+  return [...events].sort((a, b) => (a.dateTime === b.dateTime ? 0 : a.dateTime < b.dateTime ? 1 : -1))
 }
 
 /** Ids of every photo assigned to an event, so they are not repeated among training photos. */

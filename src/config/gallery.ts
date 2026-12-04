@@ -17,6 +17,31 @@ export interface GalleryPhotoText {
 }
 
 export const galleryOverrides: Record<string, GalleryPhotoText> = {
+  // Graduación de Jiu-Jitsu Brasileño, 29 de noviembre de 2026 (Bonavista Gym,
+  // Masquefa). Same rule: only what is visible, no names or belt grades.
+  // The graduates' names on the certificates in -01 and -02 are pixelated in
+  // the image itself: never regenerate those two from the archived WhatsApp
+  // originals, which still show the names.
+  'graduacion-2026-11-29-bjj-grupo': {
+    alt: 'Foto de grupo de la graduación de Jiu-Jitsu Brasileño del 29 de noviembre de 2026: más de treinta practicantes con kimonos azules, blancos, negros y morados, sentados y de pie sobre el tatami rojo ante un mural de grafiti',
+    caption: 'Foto de grupo de la graduación del 29 de noviembre de 2026',
+  },
+  'graduacion-2026-11-29-bjj-01': {
+    alt: 'Un alumno con kimono negro sostiene su certificado de graduación de Jiu-Jitsu Brasileño entre dos practicantes con kimono negro, mientras sus compañeros aplauden al fondo sobre el tatami rojo',
+    caption: 'Entrega de certificado de graduación',
+  },
+  'graduacion-2026-11-29-bjj-02': {
+    alt: 'Un alumno recibe su nuevo cinturón y su certificado de graduación de Jiu-Jitsu Brasileño rodeado de cuatro practicantes con kimono negro sobre el tatami rojo',
+    caption: 'Un alumno recibe su nuevo cinturón',
+  },
+  'graduacion-2026-11-29-bjj-03': {
+    alt: 'Dos practicantes con kimono negro posan abrazados sobre el tatami rojo durante la jornada de graduación de Jiu-Jitsu Brasileño',
+    caption: 'Compañeros en la jornada de graduación',
+  },
+  'graduacion-2026-11-29-bjj-04': {
+    alt: 'Cuatro practicantes con kimono negro posan juntos sobre el tatami rojo en la jornada de graduación de Jiu-Jitsu Brasileño',
+    caption: 'Practicantes de kimono negro en la jornada',
+  },
   // Graduación de Jiu-Jitsu Brasileño, noviembre de 2026. Describe only what is
   // visible: no names or belt grades unless the academy confirms them.
   'graduacion-bjj-grupo': {
