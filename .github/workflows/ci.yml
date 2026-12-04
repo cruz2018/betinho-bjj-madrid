@@ -1,0 +1,65 @@
+# Quality gates for every change to master. See docs/CI.md.
+#
+# This workflow only validates the code. It does not deploy: Vercel builds
+# previews and production through its own GitHub integration.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# Read-only token: the job only checks out code and runs local commands.
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its outdated run. Runs on master are
+# never cancelled, so every merged commit gets a result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality-gates:
+    # This name is the status check to require in branch protection.
+    name: Quality gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        # Pinned to the full commit SHA of the release named in the comment.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Node version comes from .nvmrc (24), the same file `nvm use` reads
+      # locally. Node 24 is required: `npm test` runs the .ts test files
+      # directly with `node --test`, which relies on Node's built-in
+      # TypeScript type stripping.
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript (app)
+        run: npx tsc -p tsconfig.app.json --noEmit
+
+      - name: TypeScript (Node / tests)
+        run: npx tsc -p tsconfig.node.json --noEmit
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build

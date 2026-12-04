@@ -24,7 +24,9 @@
 - [ ] `npx tsc -p tsconfig.app.json --noEmit`
 - [ ] `npx tsc -p tsconfig.node.json --noEmit`
 - [ ] `npm run lint`
+- [ ] `npm test`
 - [ ] `npm run build`
+- [ ] CI **Quality gates** check is green
 - [ ] Checked in the browser (`npm run dev`)
 
 ## Content accuracy
