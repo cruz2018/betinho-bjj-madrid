@@ -7,6 +7,7 @@ import {
   eventsForFilter,
   resolveEvents,
   showTrainingFor,
+  sortNewestFirst,
   visibleFilters,
 } from '../src/lib/galleryModel.ts'
 import type { GalleryEventConfig, GalleryPhoto } from '../src/lib/galleryModel.ts'
@@ -130,5 +131,93 @@ describe('galleryEvents config', () => {
 
   it('hides configured events whose photos are not available', () => {
     assert.deepEqual(resolveEvents(galleryEvents, photos), [])
+  })
+})
+
+describe('multiple events', () => {
+  const twoEvents: GalleryEventConfig[] = [
+    event({ id: 'older', dateTime: '2026-11', collections: [{ id: 'old', title: 'Old', photoIds: ['a', 'b'] }] }),
+    event({ id: 'newer', dateTime: '2026-11-29', collections: [{ id: 'new', title: 'New', photoIds: ['c'] }] }),
+  ]
+
+  it('shows events newest first regardless of config order', () => {
+    assert.deepEqual(resolveEvents(twoEvents, photos).map((e) => e.id), ['newer', 'older'])
+    assert.deepEqual(resolveEvents([...twoEvents].reverse(), photos).map((e) => e.id), ['newer', 'older'])
+  })
+
+  it('orders full dates, months and years in reverse chronological order', () => {
+    const dates = ['2025-12-01', '2026-11', '2026-01-15', '2026-11-29', '2026-11-02']
+    assert.deepEqual(
+      sortNewestFirst(dates.map((dateTime) => ({ dateTime }))).map((e) => e.dateTime),
+      ['2026-11-29', '2026-11-02', '2026-11', '2026-01-15', '2025-12-01'],
+    )
+  })
+
+  it('keeps config order for events on the same date', () => {
+    const same = [{ dateTime: '2026-11', id: 1 }, { dateTime: '2026-11', id: 2 }]
+    assert.deepEqual(sortNewestFirst(same).map((e) => e.id), [1, 2])
+  })
+
+  it('keeps each photo in its own event', () => {
+    const [newer, older] = resolveEvents(twoEvents, photos)
+    assert.deepEqual(newer.collections.flatMap((c) => c.photos.map((p) => p.id)), ['c'])
+    assert.deepEqual(older.collections.flatMap((c) => c.photos.map((p) => p.id)), ['a', 'b'])
+  })
+})
+
+describe('configured graduations', () => {
+  const allIds = galleryEvents.flatMap((e) => e.collections.flatMap((c) => c.photoIds))
+  const configuredPhotos = new Map(allIds.map((id) => [id, photo(id)]))
+  const resolved = resolveEvents(galleryEvents, configuredPhotos)
+
+  it('shows the 29 November 2026 graduation before the November 2026 one', () => {
+    assert.deepEqual(resolved.map((e) => e.id).slice(0, 2), ['graduacion-2026-11-29', 'graduacion-bjj-luta-livre-2026-11'])
+    const [latest] = resolved
+    assert.equal(latest.category, 'graduaciones')
+    assert.equal(latest.dateTime, '2026-11-29')
+    assert.equal(latest.dateLabel, '29 de noviembre de 2026')
+  })
+
+  it('links the new graduation to its five photos, group photo featured', () => {
+    const [collection] = resolved[0].collections
+    assert.equal(resolved[0].collections.length, 1)
+    assert.equal(collection.featured.id, 'graduacion-2026-11-29-bjj-grupo')
+    assert.deepEqual(collection.photos.map((p) => p.id), [
+      'graduacion-2026-11-29-bjj-grupo',
+      'graduacion-2026-11-29-bjj-01',
+      'graduacion-2026-11-29-bjj-02',
+      'graduacion-2026-11-29-bjj-03',
+      'graduacion-2026-11-29-bjj-04',
+    ])
+  })
+
+  it('preserves the previous November 2026 graduation unchanged', () => {
+    const previous = resolved.find((e) => e.id === 'graduacion-bjj-luta-livre-2026-11')
+    assert.ok(previous)
+    assert.equal(previous.dateTime, '2026-11')
+    assert.equal(previous.dateLabel, 'Noviembre de 2026')
+    assert.deepEqual(
+      previous.collections.map((c) => [c.id, c.featured.id, c.photos.map((p) => p.id)]),
+      [
+        ['graduacion-bjj', 'graduacion-bjj-grupo', ['graduacion-bjj-grupo', 'graduacion-bjj-01', 'graduacion-bjj-02', 'graduacion-bjj-03', 'graduacion-bjj-04']],
+        ['graduacion-luta-livre', 'graduacion-luta-livre-grupo', ['graduacion-luta-livre-grupo']],
+      ],
+    )
+  })
+
+  it('never assigns a photo to more than one collection', () => {
+    assert.equal(new Set(allIds).size, allIds.length)
+  })
+
+  it('has collection ids unique across events (they become DOM ids)', () => {
+    const ids = galleryEvents.flatMap((e) => e.collections.map((c) => c.id))
+    assert.equal(new Set(ids).size, ids.length)
+  })
+
+  it('keeps every graduation photo out of the training photos', () => {
+    const training = [...configuredPhotos.keys(), 'whatsapp-image-2026-11-08-at-09-57-41'].filter(
+      (id) => !eventPhotoIds(galleryEvents).has(id),
+    )
+    assert.deepEqual(training, ['whatsapp-image-2026-11-08-at-09-57-41'])
   })
 })
