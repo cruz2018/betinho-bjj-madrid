@@ -23,7 +23,17 @@ contributor, human or AI assistant.
 | Branch deletion | Blocked |
 | Conversation resolution before merging | Required |
 
-Required status checks will be added once CI exists.
+CI runs on every Pull Request to `master` (see [CI](CI.md)). Recommended
+addition, once the check has run at least once:
+
+| Rule | Setting |
+|---|---|
+| Require status checks to pass before merging | Enabled |
+| Required check | `Quality gates` (GitHub Actions) |
+| Require branches to be up to date before merging | Enabled |
+
+Vercel's own deployment check does not need to be required: CI already runs
+the same production build.
 
 ## Branch naming
 
@@ -54,12 +64,15 @@ branch. Do not use `git stash` as long-term storage.
 
 ## Validation (before every commit)
 
-All four checks must pass:
+Use the Node.js version in `.nvmrc` (the same one CI uses), then run all five
+checks (CI runs the same ones on every Pull Request):
 
 ```bash
+nvm use
 npx tsc -p tsconfig.app.json --noEmit
 npx tsc -p tsconfig.node.json --noEmit
 npm run lint
+npm test
 npm run build
 ```
 
